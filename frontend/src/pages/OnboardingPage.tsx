@@ -1,4 +1,4 @@
-import { type ChangeEvent, useEffect, useMemo, useState } from "react";
+import { type ChangeEvent, type ReactNode, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -8,6 +8,7 @@ import {
   Check,
   ChevronDown,
   HeartPulse,
+  MessageCircle,
   Minus,
   PawPrint,
   Plus,
@@ -18,8 +19,8 @@ import { createPet, getPets, type Pet } from "@/entities/pet/api";
 import { getApiErrorMessage } from "@/shared/api/errors";
 import { trackButtonClick, trackEvent, trackPageView } from "@/shared/analytics/metrica";
 import { zonedDateTimeToUtcIso } from "@/shared/lib/dateTime";
-import { getEffectivePlan, readCurrentUser } from "@/shared/lib/subscription";
-import { openPlatformSupport } from "@/shared/platform/support";
+import { getEffectivePlan } from "@/shared/lib/subscription";
+import { openTelegramLink } from "@/shared/platform/telegram";
 import { useToast } from "@/shared/ui/useToast";
 import screen01 from "@/assets/onboarding/screen-01.webp";
 import screen02 from "@/assets/onboarding/screen-02.webp";
@@ -48,8 +49,11 @@ type DraftPet = {
 
 type Priority = "care" | "health" | "report";
 type Recommendation = "basic" | "premium" | "family" | "breeder";
+type PaidPlan = Exclude<Recommendation, "basic">;
 
 const completionKey = "smartpet_onboarding_completed_v1";
+const planOrder: Recommendation[] = ["basic", "premium", "family", "breeder"];
+const telegramContact = "maiiamk";
 const emptyPet = (): DraftPet => ({ name: "", species: "cat", birthdate: "", photo_url: "" });
 
 const planCopy: Record<Recommendation, {
@@ -105,6 +109,38 @@ const reminderTypes: Array<{ value: EventType; label: string; title: string }> =
   { value: "flea_treatment", label: "Обработка от паразитов", title: "Обработка от паразитов" },
   { value: "grooming", label: "Груминг", title: "Груминг" },
 ];
+
+function PlanFeatures({ planId }: { planId: Recommendation }) {
+  return (
+    <ul className="P-Onboarding__planFeatures">
+      {planCopy[planId].features.map((feature) => <li key={feature}><Check size={16} aria-hidden="true" />{feature}</li>)}
+    </ul>
+  );
+}
+
+function PlanContact({ planId, className, children }: {
+  planId: PaidPlan;
+  className: string;
+  children: ReactNode;
+}) {
+  const url = new URL(`https://t.me/${telegramContact}`);
+  url.searchParams.set("text", planId === "breeder"
+    ? "Здравствуйте! Хочу узнать условия тарифа SmartPet для заводчиков."
+    : `Здравствуйте! Хочу подключить тариф ${planCopy[planId].name} в SmartPet.`);
+  const href = url.toString();
+
+  return (
+    <a className={className} href={href} target="_blank" rel="noopener noreferrer" onClick={(event) => {
+      trackEvent("onboarding_plan_selected", { plan: planId });
+      if (window.Telegram?.WebApp?.openTelegramLink && window.Telegram.WebApp.platform !== "unknown") {
+        event.preventDefault();
+        openTelegramLink(href);
+      }
+    }}>
+      {children}
+    </a>
+  );
+}
 
 function tomorrowKey() {
   const date = new Date();
@@ -174,7 +210,7 @@ export default function OnboardingPage() {
     queryFn: getPets,
     enabled: isReplay,
   });
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState<number | "breeder">(0);
   const [petCount, setPetCount] = useState(1);
   const [isBreeder, setIsBreeder] = useState(false);
   const [petIndex, setPetIndex] = useState(0);
@@ -210,9 +246,10 @@ export default function OnboardingPage() {
   }, [isBreeder, petCount, priorities]);
   const plan = planCopy[recommendation];
 
-  function goTo(next: number) {
+  function goTo(next: number | "breeder") {
     setStep(next);
-    trackPageView(`/onboarding?step=${next + 1}`, { screen: "onboarding", step: next + 1 });
+    const stepId = next === "breeder" ? next : next + 1;
+    trackPageView(`/onboarding?step=${stepId}`, { screen: "onboarding", step: stepId });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -305,30 +342,32 @@ export default function OnboardingPage() {
       : [...current, priority]);
   }
 
-  function choosePlan() {
-    trackEvent("onboarding_plan_selected", { plan: recommendation });
-    if (!isReplay && recommendation !== "basic") {
-      const user = readCurrentUser();
-      openPlatformSupport(`Здравствуйте! Хочу оформить тариф ${plan.name} после онбординга.`, user?.platform);
-    }
+  function chooseFreePlan() {
+    trackEvent("onboarding_plan_selected", { plan: "basic" });
     goTo(7);
   }
 
   async function saveReminder() {
-    const pet = createdPets[0];
-    if (!pet) {
-      showToast("Сначала сохраните питомца", "error");
-      goTo(2);
+    const reminder = reminderTypes.find((item) => item.value === reminderType) ?? reminderTypes[0];
+    const date = new Date(`${reminderDate}T${reminderTime}:00`);
+    if (Number.isNaN(date.getTime())) {
+      showToast("Укажите дату и время напоминания", "error");
       return;
     }
-    const reminder = reminderTypes.find((item) => item.value === reminderType) ?? reminderTypes[0];
     const formatted = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long" })
-      .format(new Date(`${reminderDate}T${reminderTime}:00`));
+      .format(date);
 
     if (isReplay) {
       setSavedReminder({ title: reminder.title, date: `${formatted}, ${reminderTime}` });
       trackEvent("onboarding_replay_reminder_previewed", { type: reminder.value });
       goTo(8);
+      return;
+    }
+
+    const pet = createdPets[0];
+    if (!pet) {
+      showToast("Сначала сохраните питомца", "error");
+      goTo(2);
       return;
     }
 
@@ -351,6 +390,10 @@ export default function OnboardingPage() {
   }
 
   function back() {
+    if (step === "breeder") {
+      goTo(1);
+      return;
+    }
     if (step === 2 && petIndex > 0) {
       setPetIndex((current) => current - 1);
       return;
@@ -364,13 +407,13 @@ export default function OnboardingPage() {
     <main className="P-Onboarding">
       <div className="P-Onboarding__screen">
         <header className={`P-Onboarding__topbar ${step === 0 ? "P-Onboarding__topbar--welcome" : ""}`}>
-          {step > 0 && step < 8 ? (
+          {step !== 0 && step !== 8 ? (
             <button className="P-Onboarding__iconButton" type="button" onClick={back} aria-label="Назад">
               <ArrowLeft size={22} />
             </button>
           ) : <span className="P-Onboarding__topbarSpace" />}
           <span className="P-Onboarding__brand">SmartPet</span>
-          {step < 8 ? (
+          {step !== 8 ? (
             <button className="P-Onboarding__iconButton" type="button" onClick={() => completeOnboarding("close")} aria-label="Закрыть онбординг">
               <X size={22} />
             </button>
@@ -407,9 +450,20 @@ export default function OnboardingPage() {
                 <strong>{petCount}</strong>
                 <button type="button" onClick={() => setCount(petCount + 1)} disabled={petCount >= 10} aria-label="Увеличить"><Plus /></button>
               </div>
-              <button className={`P-Onboarding__textButton ${isBreeder ? "is-active" : ""}`} type="button" onClick={() => setIsBreeder((value) => !value)}>
+              <button className="P-Onboarding__textButton" type="button" onClick={() => goTo("breeder")}>
                 <PawPrint size={18} /> Я заводчик
               </button>
+            </>
+          ) : null}
+
+          {step === "breeder" ? (
+            <>
+              <div className="P-Onboarding__heading">
+                <h1>Тариф для заводчиков</h1>
+                <p>Напишите нам в Telegram, чтобы обсудить условия.</p>
+              </div>
+              <div className="P-Onboarding__art P-Onboarding__art--plan"><img src={planCopy.breeder.art} alt="" /></div>
+              <div className="P-Onboarding__planCard"><PlanFeatures planId="breeder" /></div>
             </>
           ) : null}
 
@@ -487,11 +541,23 @@ export default function OnboardingPage() {
               <div className="P-Onboarding__art P-Onboarding__art--plan"><img src={plan.art} alt="Иллюстрация рекомендованного тарифа" /></div>
               <div className="P-Onboarding__planCard">
                 <div className="P-Onboarding__planTop"><div><strong>{plan.name}</strong><span>{plan.price}</span></div><span className="P-Onboarding__planBadge">Рекомендуем</span></div>
-                <ul>{plan.features.map((feature) => <li key={feature}><Check size={16} />{feature}</li>)}</ul>
+                <PlanFeatures planId={recommendation} />
               </div>
               {showPlans ? (
-                <div className="P-Onboarding__allPlans">
-                  {Object.entries(planCopy).map(([id, item]) => <div key={id}><strong>{item.name}</strong><span>{item.price}</span></div>)}
+                <div className="P-Onboarding__allPlans" id="onboarding-all-plans">
+                  {planOrder.map((id) => (
+                    <details key={id}>
+                      <summary><strong>{planCopy[id].name}</strong><span>{planCopy[id].price}</span><ChevronDown size={16} aria-hidden="true" /></summary>
+                      <div className="P-Onboarding__planDetails">
+                        <PlanFeatures planId={id} />
+                        {id === "basic" ? (
+                          <button className="P-Onboarding__textButton" type="button" onClick={chooseFreePlan}>{planCopy[id].cta}</button>
+                        ) : (
+                          <PlanContact className="P-Onboarding__textButton" planId={id}>{planCopy[id].cta}</PlanContact>
+                        )}
+                      </div>
+                    </details>
+                  ))}
                 </div>
               ) : null}
             </>
@@ -511,7 +577,7 @@ export default function OnboardingPage() {
 
           {step === 8 ? (
             <>
-              <div className="P-Onboarding__heading"><h1>Теперь можно выдохнуть</h1><p>Первое напоминание уже в календаре.</p></div>
+              <div className="P-Onboarding__heading"><h1>Теперь можно выдохнуть</h1><p>{isReplay ? "Так будет выглядеть напоминание в календаре." : "Первое напоминание уже в календаре."}</p></div>
               <div className="P-Onboarding__art P-Onboarding__art--done"><img src={screen13} alt="Довольный кот отдыхает в гамаке" /></div>
               <div className="P-Onboarding__doneCard"><CalendarDays size={22} /><div><strong>{firstPetName} · {savedReminder?.title ?? "Ветвизит"}</strong><span>{savedReminder?.date ?? "Добавлено в календарь"}</span></div><Check size={20} /></div>
             </>
@@ -520,13 +586,27 @@ export default function OnboardingPage() {
 
         <footer className="P-Onboarding__footer">
           {step === 0 ? <><button className="P-Onboarding__primary" type="button" onClick={() => { trackButtonClick(isReplay ? "onboarding_replay_start" : "onboarding_start"); goTo(1); }}>{isReplay ? "Пройти ещё раз" : "Настроить под меня"}</button><button className="P-Onboarding__link" type="button" onClick={() => completeOnboarding("skip")}>{isReplay ? "Вернуться в профиль" : "Сначала посмотрю"}</button></> : null}
-          {step === 1 ? <button className="P-Onboarding__primary" type="button" onClick={() => goTo(2)}>Продолжить</button> : null}
+          {step === 1 ? <button className="P-Onboarding__primary" type="button" onClick={() => { setIsBreeder(false); goTo(2); }}>Продолжить</button> : null}
+          {step === "breeder" ? <>
+            <PlanContact className="P-Onboarding__primary P-Onboarding__contactLink" planId="breeder"><MessageCircle size={20} aria-hidden="true" /> Написать @maiiamk</PlanContact>
+            <button className="P-Onboarding__link" type="button" onClick={() => { setIsBreeder(true); goTo(2); }}>Продолжить без оформления</button>
+          </> : null}
           {step === 2 ? <button className="P-Onboarding__primary" type="button" onClick={nextPet}>{petIndex < petCount - 1 ? "Следующий питомец" : "Продолжить"}</button> : null}
           {step === 3 ? <button className="P-Onboarding__primary" type="button" onClick={() => void savePets()} disabled={isSaving || (isReplay && existingPetsQuery.isLoading)}>{isSaving ? "Сохраняю..." : isReplay ? "Продолжить просмотр" : pets.some((pet) => pet.photo_url) ? "Продолжить" : "Продолжить без фото"}</button> : null}
           {step === 4 ? <button className="P-Onboarding__primary" type="button" onClick={() => goTo(5)}>Продолжить</button> : null}
           {step === 5 ? <button className="P-Onboarding__primary" type="button" onClick={() => goTo(6)}>Подобрать тариф</button> : null}
-          {step === 6 ? <><button className="P-Onboarding__secondary" type="button" onClick={() => setShowPlans((value) => !value)}>{showPlans ? "Скрыть тарифы" : "Посмотреть все тарифы"}</button><button className="P-Onboarding__primary" type="button" onClick={choosePlan}>{plan.cta}</button>{recommendation !== "basic" ? <button className="P-Onboarding__link" type="button" onClick={() => goTo(7)}>Продолжить бесплатно</button> : null}</> : null}
-          {step === 7 ? <><button className="P-Onboarding__primary" type="button" onClick={() => void saveReminder()} disabled={isSaving}>{isSaving ? "Создаю..." : isReplay ? "Посмотреть результат" : "Создать напоминание"}</button><button className="P-Onboarding__link" type="button" onClick={() => { trackEvent(isReplay ? "onboarding_replay_reminder_skipped" : "onboarding_reminder_skipped"); setSavedReminder(null); goTo(8); }}>{isReplay ? "Пропустить экран" : "Добавлю позже"}</button></> : null}
+          {step === 6 ? <>
+            <button className="P-Onboarding__secondary" type="button" onClick={() => setShowPlans((value) => !value)} aria-expanded={showPlans} aria-controls={showPlans ? "onboarding-all-plans" : undefined}>{showPlans ? "Скрыть тарифы" : "Посмотреть все тарифы"}</button>
+            {recommendation === "basic" ? (
+              <button className="P-Onboarding__primary" type="button" onClick={chooseFreePlan}>{plan.cta}</button>
+            ) : (
+              <>
+                <PlanContact className="P-Onboarding__primary P-Onboarding__contactLink" planId={recommendation}>{plan.cta}</PlanContact>
+                <button className="P-Onboarding__link" type="button" onClick={chooseFreePlan}>Продолжить бесплатно</button>
+              </>
+            )}
+          </> : null}
+          {step === 7 ? <button className="P-Onboarding__primary" type="button" onClick={() => void saveReminder()} disabled={isSaving}>{isSaving ? "Сохраняю..." : "Сохранить напоминание"}</button> : null}
           {step === 8 ? <button className="P-Onboarding__primary" type="button" onClick={() => completeOnboarding("finished")}>{isReplay ? "Вернуться в профиль" : "Главный экран"}</button> : null}
         </footer>
       </div>

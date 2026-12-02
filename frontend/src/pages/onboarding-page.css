@@ -49,6 +49,8 @@
 
 .P-Onboarding__iconButton:focus-visible,
 .P-Onboarding button:focus-visible,
+.P-Onboarding a:focus-visible,
+.P-Onboarding summary:focus-visible,
 .P-Onboarding input:focus-visible,
 .P-Onboarding select:focus-visible {
   outline: 3px solid rgba(150, 97, 224, 0.32);
@@ -139,7 +141,9 @@
 .P-Onboarding__art--count img { width: min(100%, 390px); }
 .P-Onboarding__art--pet img { width: min(100%, 330px); }
 .P-Onboarding__art--photo img { width: min(100%, 280px); }
+.P-Onboarding__art--priorities { margin-bottom: -28px; }
 .P-Onboarding__art--priorities img { width: min(100%, 390px); }
+.P-Onboarding__art--priorities + .P-Onboarding__choices { position: relative; }
 .P-Onboarding__art--scenario img { width: min(100%, 390px); }
 .P-Onboarding__art--plan img { width: min(100%, 390px); }
 .P-Onboarding__art--reminder img { width: min(100%, 360px); }
@@ -190,8 +194,6 @@
   justify-content: center;
   gap: 7px;
 }
-
-.P-Onboarding__textButton.is-active { font-weight: 600; }
 
 .P-Onboarding__progress {
   display: grid;
@@ -317,13 +319,37 @@
 .P-Onboarding__planTop strong { font: var(--font-20); }
 .P-Onboarding__planTop span { color: var(--color-grey-text); font: var(--font-14); }
 .P-Onboarding__planBadge { min-height: 28px; padding: 0 10px; border-radius: 999px; background: rgba(217, 190, 246, 0.42); display: inline-flex; align-items: center; color: var(--color-text) !important; font: var(--font-12) !important; }
-.P-Onboarding__planCard ul { margin: 0; padding: 0; display: grid; gap: 8px; list-style: none; }
-.P-Onboarding__planCard li { display: flex; align-items: flex-start; gap: 8px; color: var(--color-grey-text); font: var(--font-14); }
-.P-Onboarding__planCard li svg { flex: 0 0 auto; color: #7d55aa; }
+.P-Onboarding__planFeatures { margin: 0; padding: 0; display: grid; gap: 8px; list-style: none; }
+.P-Onboarding__planFeatures li { display: flex; align-items: flex-start; gap: 8px; color: var(--color-grey-text); font: var(--font-14); }
+.P-Onboarding__planFeatures svg { flex: 0 0 auto; color: #7d55aa; }
 
-.P-Onboarding__allPlans > div { padding: 12px 14px; border-radius: 16px; background: rgba(252, 247, 251, 0.72); display: flex; justify-content: space-between; gap: 12px; }
+.P-Onboarding__allPlans details {
+  border-radius: 16px;
+  background: rgba(252, 247, 251, 0.72);
+}
+.P-Onboarding__allPlans summary {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: inherit;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+.P-Onboarding__allPlans summary::-webkit-details-marker { display: none; }
+.P-Onboarding__allPlans details[open] summary > svg { transform: rotate(180deg); }
 .P-Onboarding__allPlans strong { font: var(--font-14); }
-.P-Onboarding__allPlans span { color: var(--color-grey-text); font: var(--font-12); }
+.P-Onboarding__allPlans summary > span { color: var(--color-grey-text); font: var(--font-12); }
+.P-Onboarding__planDetails { padding: 2px 14px 4px; }
+.P-Onboarding__planDetails .P-Onboarding__textButton {
+  padding: 0;
+  margin-top: 4px;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 .P-Onboarding__fieldRow { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 10px; }
 .P-Onboarding__select { padding: 0 11px; display: flex; align-items: center; }
@@ -352,6 +378,7 @@
 }
 
 .P-Onboarding__primary { border: none; background: var(--color-purple); box-shadow: 0 7px 16px rgba(102, 68, 135, 0.15); }
+.P-Onboarding__contactLink { display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; text-decoration: none; }
 .P-Onboarding__secondary { border: 1px solid rgba(102, 68, 135, 0.2); background: rgba(252, 247, 251, 0.72); }
 .P-Onboarding__primary:disabled { opacity: 0.58; cursor: wait; }
 .P-Onboarding__link { min-height: 34px; }
