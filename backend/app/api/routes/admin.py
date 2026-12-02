@@ -1,7 +1,9 @@
 from datetime import datetime, timezone
+from pathlib import Path
 
 import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, status
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_db
@@ -18,6 +20,7 @@ from app.services.telegram_bot import (
 )
 
 router = APIRouter(prefix="/admin", tags=["admin"])
+PET_FRIENDLY_PREVIEW_PATH = Path("/data/pet-friendly-preview.json")
 
 
 def require_admin(authorization: str | None = Header(default=None)) -> None:
@@ -54,6 +57,17 @@ def get_admin_me(current_user: User = Depends(get_current_user)):
         "platform": current_user.platform,
         "platform_user_id": current_user.platform_user_id,
     }
+
+
+@router.get("/pet-friendly", response_class=FileResponse)
+def get_pet_friendly_preview(_: User = Depends(require_current_user_admin)):
+    if not PET_FRIENDLY_PREVIEW_PATH.is_file():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Map preview is not configured")
+    return FileResponse(
+        PET_FRIENDLY_PREVIEW_PATH,
+        media_type="application/json",
+        headers={"Cache-Control": "private, no-store"},
+    )
 
 
 @router.post("/me/subscription", response_model=UserInfoResponse)

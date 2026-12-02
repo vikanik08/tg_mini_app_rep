@@ -17,6 +17,7 @@ export const router = createBrowserRouter([
   { path: "/", element: <HomePage /> },
   { path: "/onboarding", element: <OnboardingPage /> },
   { path: "/calendar", element: <CalendarPage /> },
+  { path: "/pet-friendly", lazy: async () => ({ Component: (await import("../pages/PetFriendlyMapPage")).default }) },
   { path: "/subscriptions", element: <SubscriptionsPage /> },
   { path: "/passport", element: <PassportRedirectPage /> },
   { path: "/passport/edit", element: <PassportEditPage /> },

@@ -15,7 +15,8 @@
 }
 
 .O-BottomNav__link {
-  width: 25%;
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -39,3 +40,6 @@
 .O-BottomNav__label.is-active {
   color: var(--color-text);
 }
+
+.O-BottomNav__mapIcon { color: var(--color-grey-text); }
+.O-BottomNav__mapIcon.is-active { color: var(--color-text); }

@@ -1,4 +1,6 @@
 import { NavLink } from "react-router-dom";
+import { MapPinned } from "lucide-react";
+import { useAdminMe } from "@/entities/admin/useAdminMe";
 import { trackButtonClick, trackFeatureUse } from "@/shared/analytics/metrica";
 
 import mainActive from "../../shared/ui/icons/main-screen-active-icon.svg";
@@ -32,6 +34,12 @@ const items = [
     inactiveIcon: petDisable,
   },
   {
+    to: "/pet-friendly",
+    label: "Карта",
+    icon: MapPinned,
+    adminOnly: true,
+  },
+  {
     to: "/profile",
     label: "Профиль",
     activeIcon: profileActive,
@@ -40,9 +48,12 @@ const items = [
 ];
 
 export default function BottomNav() {
+  const admin = useAdminMe();
+  const canSeeAdminLinks = !admin.isError && admin.data?.is_admin === true;
+
   return (
     <nav className="O-BottomNav">
-      {items.map((item) => (
+      {items.filter((item) => !item.adminOnly || canSeeAdminLinks).map((item) => (
         <NavLink
           key={item.to}
           to={item.to}
@@ -54,11 +65,11 @@ export default function BottomNav() {
         >
           {({ isActive }) => (
             <>
-              <img
+              {item.icon ? <item.icon className={`O-BottomNav__icon O-BottomNav__mapIcon ${isActive ? "is-active" : ""}`} aria-hidden="true" /> : <img
                 src={isActive ? item.activeIcon : item.inactiveIcon}
                 alt=""
                 className="O-BottomNav__icon"
-              />
+              />}
               <span
                 className={`O-BottomNav__label ${isActive ? "is-active" : ""}`}
               >

@@ -17,3 +17,5 @@ backend/build/
 *.whl
 auth_smoke.db
 auth_smoke.db-journal
+docs/pet-friendly/*.csv
+docs/pet-friendly/pet-friendly-preview.json
