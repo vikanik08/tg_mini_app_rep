@@ -1,6 +1,5 @@
 import { NavLink } from "react-router-dom";
 import { MapPinned } from "lucide-react";
-import { useAdminMe } from "@/entities/admin/useAdminMe";
 import { trackButtonClick, trackFeatureUse } from "@/shared/analytics/metrica";
 
 import mainActive from "../../shared/ui/icons/main-screen-active-icon.svg";
@@ -37,7 +36,6 @@ const items = [
     to: "/pet-friendly",
     label: "Карта",
     icon: MapPinned,
-    adminOnly: true,
   },
   {
     to: "/profile",
@@ -48,12 +46,9 @@ const items = [
 ];
 
 export default function BottomNav() {
-  const admin = useAdminMe();
-  const canSeeAdminLinks = !admin.isError && admin.data?.is_admin === true;
-
   return (
     <nav className="O-BottomNav">
-      {items.filter((item) => !item.adminOnly || canSeeAdminLinks).map((item) => (
+      {items.map((item) => (
         <NavLink
           key={item.to}
           to={item.to}

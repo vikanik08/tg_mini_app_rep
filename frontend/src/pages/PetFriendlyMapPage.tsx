@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Navigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { ArrowUpRight, ChevronDown, Coffee, Hotel, MapPin, PawPrint, Search, Trees, X } from "lucide-react";
-import { useAdminMe } from "@/entities/admin/useAdminMe";
 import { api } from "@/shared/api/client";
 import { readCurrentUser } from "@/shared/lib/subscription";
 import AppLayout from "@/widgets/layout/AppLayout";
@@ -14,7 +13,7 @@ const cities = {
 } as const;
 type City = keyof typeof cities;
 type Place = { id: number; name: string; category: string; address: string; description: string; source: string };
-type MapPreview = Record<City, Place[]> & { maps: Record<City, string | null> };
+type MapCatalog = Record<City, Place[]> & { maps: Record<City, string | null> };
 type Filter = keyof typeof groups | "all";
 
 const groups = {
@@ -53,8 +52,8 @@ function mapSources(city: City, id: unknown) {
   };
 }
 
-async function fetchMapPreview(signal: AbortSignal) {
-  const response = await api.get<MapPreview>("/admin/pet-friendly", { signal });
+async function fetchMapCatalog(signal: AbortSignal) {
+  const response = await api.get<MapCatalog>("/pet-friendly/catalog", { signal });
   return response.data;
 }
 
@@ -63,8 +62,8 @@ function CityMap({ city }: { city: City }) {
   const [search, setSearch] = useState("");
   const [limit, setLimit] = useState(pageSize);
   const catalog = useQuery({
-    queryKey: ["pet-friendly-preview", readCurrentUser()?.id],
-    queryFn: ({ signal }) => fetchMapPreview(signal),
+    queryKey: ["pet-friendly-catalog", readCurrentUser()?.id],
+    queryFn: ({ signal }) => fetchMapCatalog(signal),
     retry: false,
     staleTime: 5 * 60_000,
   });
@@ -158,10 +157,7 @@ function CityMap({ city }: { city: City }) {
 
 export default function PetFriendlyMapPage() {
   const [params, setParams] = useSearchParams();
-  const admin = useAdminMe();
   const city: City = params.get("city") === "petersburg" ? "petersburg" : "moscow";
-  if (admin.isLoading) return <AppLayout><p role="status">Загрузка…</p></AppLayout>;
-  if (admin.isError || admin.data?.is_admin !== true) return <Navigate to="/" replace />;
 
   return (
     <AppLayout>
