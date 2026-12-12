@@ -1,4 +1,5 @@
 import { api } from "@/shared/api/client";
+import { normalizeAuthUser, type AuthUser } from "@/shared/auth/requests";
 
 export type DashboardEvent = {
   id: string;
@@ -9,6 +10,7 @@ export type DashboardEvent = {
   scheduled_at: string;
   is_done: boolean;
   done_at: string | null;
+  reminder_sent_at: string | null;
   notes: string | null;
   created_at: string;
 };
@@ -27,19 +29,15 @@ export type DashboardPet = {
 };
 
 export type DashboardResponse = {
-  user: {
-    id: string;
-    telegram_id: number;
-    first_name: string | null;
-    last_name: string | null;
-    username: string | null;
-    timezone: string;
-  };
+  user: AuthUser;
   pets: DashboardPet[];
   upcoming_events: DashboardEvent[];
 };
 
 export async function getDashboard() {
   const response = await api.get<DashboardResponse>("/dashboard");
-  return response.data;
+  return {
+    ...response.data,
+    user: normalizeAuthUser(response.data.user),
+  };
 }

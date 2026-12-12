@@ -19,16 +19,20 @@ export type CalendarDayResponse = {
   events: EventItem[];
 };
 
-export async function getCalendarMonth(year: number, month: number) {
+export async function getCalendarMonth(
+  year: number,
+  month: number,
+  petId?: string | null,
+) {
   const response = await api.get<CalendarMonthResponse>("/calendar/month", {
-    params: { year, month },
+    params: { year, month, pet_id: petId || undefined },
   });
   return response.data;
 }
 
-export async function getCalendarDay(date: string) {
+export async function getCalendarDay(date: string, petId?: string | null) {
   const response = await api.get<CalendarDayResponse>("/calendar/day", {
-    params: { date },
+    params: { date, pet_id: petId || undefined },
   });
   return response.data;
 }

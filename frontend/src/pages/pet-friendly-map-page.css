@@ -1,0 +1,151 @@
+.P-PetMap {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.P-PetMap h1, .P-PetMap h2 { margin: 0; }
+.P-PetMap h1 { font: var(--font-24); }
+.P-PetMap h2 { font: var(--font-20); }
+.P-PetMap :focus-visible { outline: 2px solid #69449c; outline-offset: 2px; }
+
+.P-PetMap__cities {
+  display: grid;
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 8px;
+  background: rgb(252 247 251 / 65%);
+}
+
+.P-PetMap__cities button {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text);
+  padding: 6px;
+  min-height: 40px;
+  font: var(--font-14);
+  cursor: pointer;
+}
+
+.P-PetMap__cities button[aria-pressed="true"] {
+  background: var(--color-white);
+  font-weight: 600;
+  box-shadow: var(--shadow-soft);
+}
+
+.P-PetMap__map {
+  height: clamp(230px, 42dvh, 390px);
+  overflow: hidden;
+  border: 1px solid #d4dddb;
+  border-radius: 8px;
+  background: #e8efe9;
+}
+
+.P-PetMap__map iframe { display: block; width: 100%; height: 100%; border: 0; }
+.P-PetMap__mapLink, .P-PetMap__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  color: #543d76;
+  font: var(--font-14);
+  font-weight: 600;
+}
+
+.P-PetMap__mapLink { justify-self: end; }
+.P-PetMap__catalog { display: grid; gap: 10px; min-width: 0; }
+.P-PetMap__listTitle { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.P-PetMap__listTitle output { font: var(--font-12); color: #5d5267; }
+
+.P-PetMap__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  min-height: 44px;
+  border-radius: 8px;
+  color: #5d5267;
+  background: var(--color-white);
+}
+
+.P-PetMap__search input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  padding: 8px 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 16px;
+}
+
+.P-PetMap__search input::-webkit-search-cancel-button { appearance: none; }
+.P-PetMap__search button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.P-PetMap__filters {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 3px 3px 6px;
+}
+
+.P-PetMap__filters button {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 5px 10px;
+  border: 1px solid #d8cce8;
+  border-radius: 999px;
+  background: var(--color-white);
+  color: var(--color-text);
+  font: var(--font-12);
+  cursor: pointer;
+}
+
+.P-PetMap__filters button[aria-pressed="true"] { background: #534168; border-color: #534168; color: white; }
+.P-PetMap__list { list-style: none; display: grid; gap: 6px; margin: 0; padding: 0; }
+.P-PetMap__list details { border-radius: 8px; background: var(--color-white); }
+.P-PetMap__list summary {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 17px;
+  align-items: center;
+  gap: 10px;
+  min-height: 62px;
+  padding: 9px 10px;
+  border-radius: inherit;
+  list-style: none;
+  cursor: pointer;
+}
+.P-PetMap__list summary::-webkit-details-marker { display: none; }
+.P-PetMap__placeIcon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 7px; background: #e7efe9; color: #315847; }
+.P-PetMap__placeText { display: grid; gap: 3px; overflow-wrap: anywhere; }
+.P-PetMap__placeText strong { font: var(--font-14); font-weight: 600; }
+.P-PetMap__placeText small, .P-PetMap__details small { font: var(--font-12); color: #5d5267; }
+.P-PetMap__list details[open] .P-PetMap__chevron { transform: rotate(180deg); }
+.P-PetMap__details { padding: 0 10px 8px 56px; overflow-wrap: anywhere; }
+.P-PetMap__details p { margin: 6px 0; font: var(--font-14); line-height: 1.5; }
+.P-PetMap__links { display: flex; flex-wrap: wrap; gap: 0 14px; }
+.P-PetMap__more {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #d8cce8;
+  background: var(--color-white);
+  color: var(--color-text);
+  font: var(--font-14);
+  font-weight: 600;
+  cursor: pointer;
+}

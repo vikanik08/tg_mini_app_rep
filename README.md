@@ -1,92 +1,139 @@
-Telegram Mini App – Pet Care Tracker
+﻿# TG Mini App Pet Care Tracker
 
-Backend API для Telegram Mini App, предназначенного для отслеживания питомцев и событий ухода за ними (вакцинации, визиты к ветеринару, обработки и т.д.).
+Мини-апп для учета питомцев, процедур и ближайших событий ухода.
 
-Backend реализован на FastAPI с использованием PostgreSQL, SQLAlchemy и Alembic.
+## Состав репозитория
 
-Основные возможности API
-Пользователи
-авторизация через Telegram Mini App
-JWT-аутентификация
-Питомцы
-создание питомца
-редактирование данных питомца
-удаление питомца
-список питомцев пользователя
-События
-создание события
-редактирование события
-удаление события
-отметка выполнения
-фильтрация событий
-Dashboard
+- `backend` - FastAPI + PostgreSQL + SQLAlchemy + Alembic
+- `frontend` - React + TypeScript + Vite
+- `docker-compose.yml` - локальный запуск backend и базы
 
-Агрегированный endpoint для главного экрана:
+## Что уже работает на staging
 
-пользователь
-список питомцев
-ближайшее событие каждого питомца
-ближайшие события пользователя
-Календарь
+- авторизация через backend с dev-login для локальной разработки
+- live dashboard на главном экране
+- live calendar по месяцу и выбранному дню
+- паспорт питомца и редактирование питомца
+- сохранение процедур через `events`
+- профиль пользователя
+- маршруты паспорта и процедур через явный `petId` в URL
 
-API для календарного экрана:
+## Стек
 
-события по месяцу
-события конкретного дня
-Технологии
+- Python 3.11
+- FastAPI
+- PostgreSQL 16
+- SQLAlchemy 2
+- Alembic
+- React 19
+- React Query
+- React Router
+- Vite
+- Docker Compose
+
+## Быстрый старт
+
+1. Скопировать env-файлы:
+
+```powershell
+Copy-Item .\backend\.env.example .\backend\.env -ErrorAction SilentlyContinue
+Copy-Item .\frontend\.env.example .\frontend\.env -ErrorAction SilentlyContinue
+```
+
+2. Поднять backend и базу:
+
+```powershell
+docker compose up -d --build
+```
+
+3. Проверить backend:
+
+```powershell
+curl http://localhost:8000/health
+```
+
+4. Запустить frontend:
+
+```powershell
+cd .\frontend
+npm install
+npm run dev
+```
+
+5. Открыть приложение:
+
+- frontend: `http://localhost:5173`
+- backend docs: `http://localhost:8000/docs`
+
+## Полезные команды
 
 Backend:
 
-Python 3.11
-FastAPI
-SQLAlchemy 2
-Alembic
-PostgreSQL
-JWT authentication
-Docker / Docker Compose
+```powershell
+docker compose exec backend sh -lc "cd /app && alembic upgrade head"
+docker compose exec backend sh -lc "cd /app && python -m app.scripts.seed"
+docker compose logs backend --tail 100
+```
 
 Frontend:
 
-Telegram Mini App
-React Native (Web)
+```powershell
+cd .\frontend
+npm run lint
+npm run build
+```
 
-Установка и запуск
+## Конфигурация
 
-1. Клонировать репозиторий
-   git clone <repo-url>
-   cd telegram_mini_app
+Backend использует переменные из `backend/.env` и `backend/.env.local`.
 
-2. Создать файл .env
+Основные переменные backend:
 
-- в папке backend:
-  cp backend/.env.example backend/.env
+- `DATABASE_URL`
+- `JWT_SECRET`
+- `TELEGRAM_BOT_TOKEN`
+- `CORS_ORIGINS`
+- `ALLOW_DEV_LOGIN`
 
-пример:
-APP_NAME=TG MiniApp API
-ENV=dev
+Frontend использует:
 
-DATABASE_URL=postgresql+psycopg://postgres:postgres@db:5432/tg_miniapp
+- `VITE_API_URL`
+- `VITE_USE_DEV_LOGIN`
+- `VITE_DEV_TELEGRAM_ID`
 
-JWT_SECRET=supersecret
-JWT_ALG=HS256
-ACCESS_TOKEN_EXPIRE_MINUTES=60
+## Основные API-ручки
 
-TELEGRAM_BOT_TOKEN=your_bot_token
+- `GET /health`
+- `POST /auth/telegram`
+- `POST /dev/login`
+- `GET /pets`
+- `POST /pets`
+- `GET /events`
+- `POST /events`
+- `GET /dashboard`
+- `GET /calendar/month`
+- `GET /calendar/day`
 
-CORS_ORIGINS=http://localhost:3000
+## Что улучшать дальше
 
-3. Запустить проект
-   docker compose up --build
+- полноценный Telegram `initData` smoke в реальном мини-аппе
+- финальная релизная документация и деплой-конфиг
+- дополнительные UX-детали для нескольких питомцев
 
-После запуска API будет доступен по адресу:
-http://localhost:8000
+## Чек-лист перед релизом
 
-Swagger документация:
-http://localhost:8000/docs
+- см. `docs/release-checklist.md`
 
-Работа с базой данных:
--Применить миграцию
-docker compose exec backend sh -lc "cd /app && alembic upgrade head"
+## Deploy: Amvera
 
--Создать новую миграцию
-docker compose exec backend sh -lc "cd /app && alembic revision --autogenerate -m 'migration name'"
+Для переноса backend на Amvera подготовлены:
+
+- `amvera.yaml`
+- `amvera/Dockerfile`
+- `docs/deploy-amvera.md`
+
+Это рассчитано на схему:
+
+- frontend остается на Vercel
+- backend переезжает на Amvera
+- PostgreSQL создается как отдельный managed project в Amvera
