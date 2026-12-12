@@ -35,6 +35,10 @@ import screen10 from "@/assets/onboarding/screen-10.webp";
 import screen11 from "@/assets/onboarding/screen-11.webp";
 import screen12 from "@/assets/onboarding/screen-12.webp";
 import screen13 from "@/assets/onboarding/screen-13.webp";
+import dogCamera from "@/assets/onboarding/dog-camera.webp";
+import dogDiary from "@/assets/onboarding/dog-diary.webp";
+import dogPremium from "@/assets/onboarding/dog-premium.webp";
+import dogPriorities from "@/assets/onboarding/dog-priorities.webp";
 import featureDiary from "@/assets/onboarding/feature-diary.png";
 import featurePassport from "@/assets/onboarding/feature-passport.png";
 import featureReminder from "@/assets/onboarding/feature-reminder.png";
@@ -63,6 +67,7 @@ const planCopy: Record<Recommendation, {
   price: string;
   features: string[];
   art: string;
+  dogArt?: string;
   cta: string;
 }> = {
   basic: {
@@ -81,6 +86,7 @@ const planCopy: Record<Recommendation, {
     price: "199 ₽/месяц",
     features: ["До 2 питомцев", "Безлимитные напоминания", "Дневник здоровья", "Расширенный ветпаспорт"],
     art: screen08,
+    dogArt: dogPremium,
     cta: "Выбрать за 199 ₽/мес",
   },
   family: {
@@ -245,6 +251,7 @@ export default function OnboardingPage() {
     return "basic";
   }, [isBreeder, petCount, priorities]);
   const plan = planCopy[recommendation];
+  const hasOnlyDogs = pets.length > 0 && pets.every((pet) => pet.species === "dog");
 
   function goTo(next: number | "breeder") {
     setStep(next);
@@ -424,7 +431,7 @@ export default function OnboardingPage() {
           <div className="P-Onboarding__replayNotice">Повторный просмотр · данные не изменятся</div>
         ) : null}
 
-        <section className="P-Onboarding__content">
+        <section className={`P-Onboarding__content${step === 1 ? " P-Onboarding__content--count" : ""}`}>
           {step === 0 ? (
             <>
               <div className="P-Onboarding__heading P-Onboarding__heading--welcome">
@@ -433,7 +440,7 @@ export default function OnboardingPage() {
                 <p>Напоминания, ветпаспорт и дневник — рядом.</p>
               </div>
               <div className="P-Onboarding__art P-Onboarding__art--welcome">
-                <img src={screen01} alt="Кот Вася знакомится с владельцем" />
+                <img src={screen01} alt="Кот Вася с календарём и ветпаспортом" />
               </div>
             </>
           ) : null}
@@ -444,7 +451,7 @@ export default function OnboardingPage() {
                 <h1>Сколько у вас питомцев?</h1>
                 <p>Добавим каждого по очереди.</p>
               </div>
-              <div className="P-Onboarding__art P-Onboarding__art--count"><img src={screen02} alt="Кот рядом с мисками" /></div>
+              <div className="P-Onboarding__art P-Onboarding__art--tucked P-Onboarding__art--count"><img src={screen02} alt="Кот рядом с мисками" /></div>
               <div className="P-Onboarding__counter" aria-label="Количество питомцев">
                 <button type="button" onClick={() => setCount(petCount - 1)} disabled={petCount <= 1} aria-label="Уменьшить"><Minus /></button>
                 <strong>{petCount}</strong>
@@ -462,7 +469,7 @@ export default function OnboardingPage() {
                 <h1>Тариф для заводчиков</h1>
                 <p>Напишите нам в Telegram, чтобы обсудить условия.</p>
               </div>
-              <div className="P-Onboarding__art P-Onboarding__art--plan"><img src={planCopy.breeder.art} alt="" /></div>
+              <div className="P-Onboarding__art P-Onboarding__art--tucked"><img src={planCopy.breeder.art} alt="" /></div>
               <div className="P-Onboarding__planCard"><PlanFeatures planId="breeder" /></div>
             </>
           ) : null}
@@ -476,7 +483,7 @@ export default function OnboardingPage() {
               <div className="P-Onboarding__progress" aria-hidden="true">
                 {pets.map((_, index) => <span key={index} className={index <= petIndex ? "is-active" : ""} />)}
               </div>
-              <div className="P-Onboarding__art P-Onboarding__art--pet"><img src={pets[petIndex].species === "dog" ? screen04 : screen03} alt="Питомец с адресником" /></div>
+              <div className="P-Onboarding__art P-Onboarding__art--tucked P-Onboarding__art--pet"><img src={pets[petIndex].species === "dog" ? screen04 : screen03} alt={pets[petIndex].species === "dog" ? "Собака с адресником" : "Кот с адресником"} /></div>
               <div className="P-Onboarding__formCard">
                 <fieldset>
                   <legend>Кто это?</legend>
@@ -495,7 +502,9 @@ export default function OnboardingPage() {
           {step === 3 ? (
             <>
               <div className="P-Onboarding__heading"><h1>Добавим фотографии?</h1><p>Так будет проще узнавать питомцев.</p></div>
-              <div className="P-Onboarding__art P-Onboarding__art--photo"><img src={screen05} alt="Кот с камерой" /></div>
+              <div className="P-Onboarding__art P-Onboarding__art--tucked P-Onboarding__art--photo">
+                <img src={hasOnlyDogs ? dogCamera : screen05} alt={hasOnlyDogs ? "Корги с камерой" : "Кот с камерой"} />
+              </div>
               <div className="P-Onboarding__photoList">
                 {pets.map((pet, index) => (
                   <div className="P-Onboarding__photoRow" key={`${pet.name}-${index}`}>
@@ -512,7 +521,9 @@ export default function OnboardingPage() {
           {step === 4 ? (
             <>
               <div className="P-Onboarding__heading"><h1>С чем помочь в первую очередь?</h1><p>Можно выбрать несколько вариантов.</p></div>
-              <div className="P-Onboarding__art P-Onboarding__art--priorities"><img src={screen06} alt="Кот с календарем, дневником и документами" /></div>
+              <div className="P-Onboarding__art P-Onboarding__art--tucked">
+                <img src={hasOnlyDogs ? dogPriorities : screen06} alt={hasOnlyDogs ? "Корги с календарём, дневником и документами" : "Кот с календарём, дневником и документами"} />
+              </div>
               <div className="P-Onboarding__choices">
                 {([
                   ["care", featureReminder, "Не забывать об уходе"],
@@ -530,7 +541,9 @@ export default function OnboardingPage() {
           {step === 5 ? (
             <>
               <div className="P-Onboarding__heading"><p className="P-Onboarding__eyebrow">Ваш сценарий</p><h1>Меньше «кажется». Больше наблюдений.</h1><p>Вес, аппетит и самочувствие — в одном дневнике.</p></div>
-              <div className="P-Onboarding__art P-Onboarding__art--scenario"><img src={screen07} alt="Кот ведет дневник здоровья" /></div>
+              <div className="P-Onboarding__art P-Onboarding__art--tucked">
+                <img src={hasOnlyDogs ? dogDiary : screen07} alt={hasOnlyDogs ? "Корги с весами и дневником здоровья" : "Кот ведёт дневник здоровья"} />
+              </div>
               <div className="P-Onboarding__exampleCard"><div className="P-Onboarding__exampleIcon"><HeartPulse size={22} /></div><div><strong>Дневник здоровья</strong><span>Вес · аппетит · активность · заметки</span></div><Check size={20} /></div>
             </>
           ) : null}
@@ -538,7 +551,9 @@ export default function OnboardingPage() {
           {step === 6 ? (
             <>
               <div className="P-Onboarding__heading"><p className="P-Onboarding__eyebrow">{plan.eyebrow}</p><h1>{plan.title}</h1></div>
-              <div className="P-Onboarding__art P-Onboarding__art--plan"><img src={plan.art} alt="Иллюстрация рекомендованного тарифа" /></div>
+              <div className="P-Onboarding__art P-Onboarding__art--tucked">
+                <img src={hasOnlyDogs && plan.dogArt ? plan.dogArt : plan.art} alt={hasOnlyDogs && plan.dogArt ? "Корги с блокнотом" : "Иллюстрация рекомендованного тарифа"} />
+              </div>
               <div className="P-Onboarding__planCard">
                 <div className="P-Onboarding__planTop"><div><strong>{plan.name}</strong><span>{plan.price}</span></div><span className="P-Onboarding__planBadge">Рекомендуем</span></div>
                 <PlanFeatures planId={recommendation} />
@@ -566,7 +581,7 @@ export default function OnboardingPage() {
           {step === 7 ? (
             <>
               <div className="P-Onboarding__heading"><h1>Первое дело — в календарь</h1><p>Что напомнить для {firstPetName}?</p></div>
-              <div className="P-Onboarding__art P-Onboarding__art--reminder"><img src={screen12} alt="Кот с часами и календарем" /></div>
+              <div className="P-Onboarding__art P-Onboarding__art--tucked P-Onboarding__art--reminder"><img src={screen12} alt="Кот с часами и календарем" /></div>
               <div className="P-Onboarding__reminderCard">
                 <label className="P-Onboarding__field"><span>Тип задачи</span><div className="P-Onboarding__select"><select value={reminderType} onChange={(event) => setReminderType(event.target.value as EventType)}>{reminderTypes.map((item) => <option value={item.value} key={item.value}>{item.label}</option>)}</select><ChevronDown size={18} /></div></label>
                 <div className="P-Onboarding__fieldRow"><label className="P-Onboarding__field"><span>Дата</span><input type="date" value={reminderDate} onChange={(event) => setReminderDate(event.target.value)} /></label><label className="P-Onboarding__field"><span>Время</span><input type="time" value={reminderTime} onChange={(event) => setReminderTime(event.target.value)} /></label></div>
@@ -578,7 +593,7 @@ export default function OnboardingPage() {
           {step === 8 ? (
             <>
               <div className="P-Onboarding__heading"><h1>Теперь можно выдохнуть</h1><p>{isReplay ? "Так будет выглядеть напоминание в календаре." : "Первое напоминание уже в календаре."}</p></div>
-              <div className="P-Onboarding__art P-Onboarding__art--done"><img src={screen13} alt="Довольный кот отдыхает в гамаке" /></div>
+              <div className="P-Onboarding__art P-Onboarding__art--tucked"><img src={screen13} alt="Довольный кот отдыхает в гамаке" /></div>
               <div className="P-Onboarding__doneCard"><CalendarDays size={22} /><div><strong>{firstPetName} · {savedReminder?.title ?? "Ветвизит"}</strong><span>{savedReminder?.date ?? "Добавлено в календарь"}</span></div><Check size={20} /></div>
             </>
           ) : null}
