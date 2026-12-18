@@ -75,7 +75,21 @@ for r in get_routers():
     app.include_router(r)
 
 
+# Independent educational media: own SQLite file, sessions and static bundle.
+from app.eto_norm_bundle import create_app as create_media_app
+app.mount("/eto-norm", create_media_app(), name="eto-norm")
+
+from app.neuroshpargalka import create_app as create_neuro_app
+app.mount("/neuroshpargalka", create_neuro_app(), name="neuroshpargalka")
+
+@app.get("/neuroshpargalka")
+async def neuro_root_redirect():
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse("/neuroshpargalka/", status_code=307)
+
 frontend_dist = Path("/frontend/dist")
+if not frontend_dist.exists():
+    frontend_dist = Path(__file__).resolve().parents[2] / "amvera/frontend-dist"
 index_headers = {"Cache-Control": "no-store, max-age=0"}
 
 if frontend_dist.exists():
