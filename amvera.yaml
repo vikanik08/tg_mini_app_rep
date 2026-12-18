@@ -4,7 +4,7 @@ meta:
     name: pip
     version: "3.11"
 build:
-  requirementsPath: amvera/requirements.txt
+  requirementsPath: requirements.txt
   useCache: false
 run:
   command: python3 amvera/run.py
