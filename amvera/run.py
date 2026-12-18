@@ -1,7 +1,15 @@
 """Equivalent Python-environment launcher while Docker builds are unavailable."""
-import os,subprocess,sys,time
+import importlib.util,os,subprocess,sys,time
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
+# Verify the actual runtime interpreter: Amvera may provide an empty venv.
+required_modules = ['alembic', 'fastapi', 'uvicorn', 'sqlalchemy', 'psycopg', 'pydantic_settings', 'httpx', 'jwt']
+missing_modules = [name for name in required_modules if importlib.util.find_spec(name) is None]
+if missing_modules:
+ print('Runtime dependencies missing: '+', '.join(missing_modules)+'; installing pinned requirements',flush=True)
+ if importlib.util.find_spec('pip') is None:
+  subprocess.run([sys.executable,'-m','ensurepip','--upgrade'],check=True)
+ subprocess.run([sys.executable,'-m','pip','install','--disable-pip-version-check','--no-input','--no-cache-dir','-r',str(root/'requirements.txt')],check=True)
 os.chdir(root/'backend')
 sys.path.insert(0,str(root/'backend'))
 if os.environ.get('APP_ROLE','backend')=='frontend':
