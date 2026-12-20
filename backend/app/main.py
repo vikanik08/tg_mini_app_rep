@@ -87,6 +87,14 @@ async def neuro_root_redirect():
     from fastapi.responses import RedirectResponse
     return RedirectResponse("/neuroshpargalka/", status_code=307)
 
+from app.samsusam import create_app as create_sam_app
+app.mount("/samsusam", create_sam_app(), name="samsusam")
+
+@app.get("/samsusam")
+async def sam_root_redirect():
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse("/samsusam/", status_code=307)
+
 frontend_dist = Path("/frontend/dist")
 if not frontend_dist.exists():
     frontend_dist = Path(__file__).resolve().parents[2] / "amvera/frontend-dist"
