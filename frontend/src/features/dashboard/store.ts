@@ -1,6 +1,9 @@
 import { create } from "zustand";
-import { getDashboard } from "./api";
-import type { Pet, Event } from "@/shared/types/dashboard";
+import { getDashboard } from "@/entities/dashboard/api";
+import type {
+  DashboardEvent as Event,
+  DashboardPet as Pet,
+} from "@/entities/dashboard/api";
 
 type DashboardState = {
   pets: Pet[];
